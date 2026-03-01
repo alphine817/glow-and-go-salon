@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glow & Go Salon | Nairobi</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { serif: ['"Playfair Display"', 'serif'], sans: ['"Inter"', 'sans-serif'] },
+                    colors: { gold: { 500: '#d4902a', 600: '#b87320' }, dark: '#292524', light: '#fafaf9' }
+                }
+            }
+        }
+    </script>
+    <style>
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+        }
+
+        #loader {
+            transition: opacity 0.5s;
+        }
+
+        #loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #modal {
+            display: none;
+        }
+
+        #modal.active {
+            display: flex;
+        }
+
+        #modal-content {
+            transform: scale(0.95);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        #modal.active #modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .gallery-item {
+            transition: all 0.3s;
+        }
+
+        .gallery-item.hide {
+            display: none;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d4902a;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body class="font-sans text-dark bg-light">
+
+    <!-- Loader -->
+    <div id="loader" class="fixed inset-0 z-50 bg-white flex items-center justify-center">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-gold-500/30 border-t-gold-500 rounded-full animate-spin mb-4"></div>
+            <p class="font-serif text-xl">Glow & Go</p>
+        </div>
+    </div>
+
+    <!-- Nav -->
+    <nav id="navbar" class="fixed w-full z-40 transition-all duration-300 py-4 text-white">
+        <div class="max-w-7xl mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-gold-500 rounded-xl flex items-center justify-center font-serif text-xl font-bold">
+                    G</div>
+                <span class="font-serif text-2xl font-bold">Glow & Go</span>
+            </div>
+            <div class="hidden lg:flex items-center gap-8">
+                <a href="#home" class="hover:text-gold-500 transition">Home</a>
+                <a href="#services" class="hover:text-gold-500 transition">Services</a>
+                <a href="#about" class="hover:text-gold-500 transition">About</a>
+                <a href="#gallery" class="hover:text-gold-500 transition">Gallery</a>
+                <a href="#booking" class="px-6 py-2 bg-gold-500 rounded-full hover:bg-gold-600 transition">Book Now</a>
+            </div>
+            <button id="menu-btn" class="lg:hidden text-2xl"><i class="fas fa-bars"></i></button>
+        </div>
+        <div id="mobile-menu" class="hidden lg:hidden absolute top-full left-0 w-full bg-white text-dark shadow-xl">
+            <div class="p-4 space-y-2">
+                <a href="#home" class="block p-3 hover:bg-gold-50 rounded">Home</a>
+                <a href="#services" class="block p-3 hover:bg-gold-50 rounded">Services</a>
+                <a href="#about" class="block p-3 hover:bg-gold-50 rounded">About</a>
+                <a href="#gallery" class="block p-3 hover:bg-gold-50 rounded">Gallery</a>
+                <a href="#booking" class="block p-3 bg-gold-500 text-white rounded text-center">Book Now</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center bg-dark">
+        <div class="absolute inset-0">
+            <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?w=1920"
+                class="w-full h-full object-cover opacity-60" alt="Salon">
+            <div class="absolute inset-0 bg-gradient-to-b from-dark/80 to-dark/60"></div>
+        </div>
+        <div class="relative z-10 text-center text-white px-4 pt-20">
+            <p class="text-gold-500 tracking-widest uppercase text-sm mb-4">Welcome to</p>
+            <h1 class="font-serif text-5xl md:text-7xl font-bold mb-6">Glow & Go <span
+                    class="italic text-gold-500">Salon</span></h1>
+            <p class="text-xl mb-8 max-w-2xl mx-auto">Premium beauty services in Nairobi. Expert hair, spa, and styling.
+            </p>
+            <div class="flex gap-4 justify-center">
+                <a href="#booking" class="px-8 py-3 bg-gold-500 rounded-full hover:bg-gold-600 transition">Book Now</a>
+                <a href="#services"
+                    class="px-8 py-3 border-2 border-white rounded-full hover:bg-white hover:text-dark transition">Services</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12 reveal">
+                <h2 class="font-serif text-4xl font-bold mb-4">Our Services</h2>
+                <div class="w-20 h-1 bg-gold-500 mx-auto"></div>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-8 rounded-2xl shadow hover:shadow-xl transition reveal">
+                    <div
+                        class="w-14 h-14 bg-gold-500/10 rounded-xl flex items-center justify-center text-gold-500 text-2xl mb-6">
+                        <i class="fas fa-cut"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold mb-2">Hair Styling</h3>
+                    <p class="text-gray-600 text-sm mb-4">Cuts, coloring, balayage & styling</p>
+                    <div class="flex justify-between items-center pt-4 border-t">
+                        <span class="text-gold-500 font-bold">From KES 6,000</span>
+                        <button onclick="showModal('hair')" class="text-gold-500 text-sm">Details <i
+                                class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow hover:shadow-xl transition reveal">
+                    <div
+                        class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center text-blue-500 text-2xl mb-6">
+                        <i class="fas fa-spa"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold mb-2">Spa Treatments</h3>
+                    <p class="text-gray-600 text-sm mb-4">Facials, massages & body treatments</p>
+                    <div class="flex justify-between items-center pt-4 border-t">
+                        <span class="text-gold-500 font-bold">From KES 11,000</span>
+                        <button onclick="showModal('spa')" class="text-gold-500 text-sm">Details <i
+                                class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow hover:shadow-xl transition reveal">
+                    <div
+                        class="w-14 h-14 bg-rose-100 rounded-xl flex items-center justify-center text-rose-500 text-2xl mb-6">
+                        <i class="fas fa-hand-sparkles"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold mb-2">Nail Artistry</h3>
+                    <p class="text-gray-600 text-sm mb-4">Manicures, pedicures & nail art</p>
+                    <div class="flex justify-between items-center pt-4 border-t">
+                        <span class="text-gold-500 font-bold">From KES 4,500</span>
+                        <button onclick="showModal('nails')" class="text-gold-500 text-sm">Details <i
+                                class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow hover:shadow-xl transition reveal">
+                    <div
+                        class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center text-purple-500 text-2xl mb-6">
+                        <i class="fas fa-magic"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold mb-2">Makeup</h3>
+                    <p class="text-gray-600 text-sm mb-4">Bridal, editorial & special events</p>
+                    <div class="flex justify-between items-center pt-4 border-t">
+                        <span class="text-gold-500 font-bold">From KES 10,000</span>
+                        <button onclick="showModal('makeup')" class="text-gold-500 text-sm">Details <i
+                                class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow hover:shadow-xl transition reveal">
+                    <div
+                        class="w-14 h-14 bg-amber-100 rounded-xl flex items-center justify-center text-amber-500 text-2xl mb-6">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold mb-2">Skin Care</h3>
+                    <p class="text-gray-600 text-sm mb-4">Advanced facials & treatments</p>
+                    <div class="flex justify-between items-center pt-4 border-t">
+                        <span class="text-gold-500 font-bold">From KES 12,000</span>
+                        <button onclick="showModal('skincare')" class="text-gold-500 text-sm">Details <i
+                                class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow hover:shadow-xl transition reveal">
+                    <div
+                        class="w-14 h-14 bg-pink-100 rounded-xl flex items-center justify-center text-pink-500 text-2xl mb-6">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold mb-2">Bridal Packages</h3>
+                    <p class="text-gray-600 text-sm mb-4">Complete bridal beauty services</p>
+                    <div class="flex justify-between items-center pt-4 border-t">
+                        <span class="text-gold-500 font-bold">From KES 45,000</span>
+                        <button onclick="showModal('bridal')" class="text-gold-500 text-sm">Details <i
+                                class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="py-20 px-4 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="reveal">
+                    <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800"
+                        class="rounded-2xl shadow-2xl w-full h-[400px] object-cover" alt="Salon">
+                </div>
+                <div class="reveal">
+                    <p class="text-gold-500 font-semibold mb-2">Our Story</p>
+                    <h2 class="font-serif text-4xl font-bold mb-6">Crafting Beauty Since 2014</h2>
+                    <p class="text-gray-600 mb-6 leading-relaxed">At Glow & Go Salon, we believe beauty is about
+                        confidence. Our certified experts bring years of experience with the latest techniques.</p>
+                    <a href="#booking"
+                        class="inline-flex items-center gap-2 px-6 py-3 bg-dark text-white rounded-full hover:bg-gold-500 transition">Meet
+                        Our Team <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery" class="py-20 px-4 bg-light">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12 reveal">
+                <h2 class="font-serif text-4xl font-bold mb-4">Our Work</h2>
+                <div class="w-20 h-1 bg-gold-500 mx-auto mb-6"></div>
+                <div class="flex gap-2 justify-center flex-wrap">
+                    <button onclick="filter('all')"
+                        class="filter-btn px-4 py-2 rounded-full bg-gold-500 text-white text-sm"
+                        data-filter="all">All</button>
+                    <button onclick="filter('hair')"
+                        class="filter-btn px-4 py-2 rounded-full bg-white text-dark text-sm border"
+                        data-filter="hair">Hair</button>
+                    <button onclick="filter('nails')"
+                        class="filter-btn px-4 py-2 rounded-full bg-white text-dark text-sm border"
+                        data-filter="nails">Nails</button>
+                    <button onclick="filter('makeup')"
+                        class="filter-btn px-4 py-2 rounded-full bg-white text-dark text-sm border"
+                        data-filter="makeup">Makeup</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="gallery-grid">
+                <div class="gallery-item rounded-xl overflow-hidden" data-cat="hair"><img
+                        src="https://images.unsplash.com/photo-1562322140-8baeececf3df?w=400"
+                        class="w-full h-48 object-cover hover:scale-110 transition duration-500" alt="Hair"></div>
+                <div class="gallery-item rounded-xl overflow-hidden" data-cat="nails"><img
+                        src="https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?w=400"
+                        class="w-full h-48 object-cover hover:scale-110 transition duration-500" alt="Nails"></div>
+                <div class="gallery-item rounded-xl overflow-hidden" data-cat="makeup"><img
+                        src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=400"
+                        class="w-full h-48 object-cover hover:scale-110 transition duration-500" alt="Makeup"></div>
+                <div class="gallery-item rounded-xl overflow-hidden" data-cat="hair"><img
+                        src="https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=400"
+                        class="w-full h-48 object-cover hover:scale-110 transition duration-500" alt="Hair"></div>
+                <div class="gallery-item rounded-xl overflow-hidden" data-cat="hair"><img
+                        src="https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=400"
+                        class="w-full h-48 object-cover hover:scale-110 transition duration-500" alt="Spa"></div>
+                <div class="gallery-item rounded-xl overflow-hidden" data-cat="makeup"><img
+                        src="https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?w=400"
+                        class="w-full h-48 object-cover hover:scale-110 transition duration-500" alt="Bridal"></div>
+                <div class="gallery-item rounded-xl overflow-hidden" data-cat="hair"><img
+                        src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400"
+                        class="w-full h-48 object-cover hover:scale-110 transition duration-500" alt="Salon"></div>
+                <div class="gallery-item rounded-xl overflow-hidden" data-cat="nails"><img
+                        src="https://images.unsplash.com/photo-1633681926035-ec1ac984418a?w=400"
+                        class="w-full h-48 object-cover hover:scale-110 transition duration-500" alt="Nails"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="py-20 px-4 bg-dark text-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12 reveal">
+                <h2 class="font-serif text-4xl font-bold mb-4">What Clients Say</h2>
+                <div class="w-20 h-1 bg-gold-500 mx-auto"></div>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white/10 p-6 rounded-2xl reveal">
+                    <div class="text-gold-500 mb-4"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                            class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p class="text-gray-300 mb-4 italic">"The best salon in Nairobi! My balayage turned out perfect."
+                    </p>
+                    <div class="flex items-center gap-3"><img
+                            src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100"
+                            class="w-10 h-10 rounded-full" alt="Client">
+                        <div>
+                            <h4 class="font-bold">Sarah M.</h4>
+                            <p class="text-sm text-gray-400">Regular Client</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white/10 p-6 rounded-2xl reveal">
+                    <div class="text-gold-500 mb-4"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                            class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p class="text-gray-300 mb-4 italic">"Had my bridal makeup here. Made me feel like a princess!"</p>
+                    <div class="flex items-center gap-3"><img
+                            src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100"
+                            class="w-10 h-10 rounded-full" alt="Client">
+                        <div>
+                            <h4 class="font-bold">Emma T.</h4>
+                            <p class="text-sm text-gray-400">Bride</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white/10 p-6 rounded-2xl reveal">
+                    <div class="text-gold-500 mb-4"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                            class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p class="text-gray-300 mb-4 italic">"The spa treatments are heavenly. Always leave refreshed."</p>
+                    <div class="flex items-center gap-3"><img
+                            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"
+                            class="w-10 h-10 rounded-full" alt="Client">
+                        <div>
+                            <h4 class="font-bold">Jessica C.</h4>
+                            <p class="text-sm text-gray-400">Spa Member</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking -->
+    <section id="booking" class="py-20 px-4 bg-gold-500/10">
+        <div class="max-w-2xl mx-auto">
+            <div class="text-center mb-12 reveal">
+                <h2 class="font-serif text-4xl font-bold mb-4">Book Appointment</h2>
+                <div class="w-20 h-1 bg-gold-500 mx-auto"></div>
+            </div>
+            <form id="booking-form" class="bg-white p-8 rounded-2xl shadow-xl reveal">
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <input type="text" name="name" placeholder="Full Name" required
+                        class="w-full p-3 rounded-lg bg-gray-50 border-2 border-transparent focus:border-gold-500 focus:outline-none">
+                    <input type="tel" name="phone" placeholder="Phone" required
+                        class="w-full p-3 rounded-lg bg-gray-50 border-2 border-transparent focus:border-gold-500 focus:outline-none">
+                </div>
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <input type="email" name="email" placeholder="Email" required
+                        class="w-full p-3 rounded-lg bg-gray-50 border-2 border-transparent focus:border-gold-500 focus:outline-none">
+                    <select name="service" required
+                        class="w-full p-3 rounded-lg bg-gray-50 border-2 border-transparent focus:border-gold-500 focus:outline-none">
+                        <option value="">Select Service</option>
+                        <option>Hair Styling - KES 6,000+</option>
+                        <option>Spa - KES 11,000+</option>
+                        <option>Nails - KES 4,500+</option>
+                        <option>Makeup - KES 10,000+</option>
+                        <option>Skin Care - KES 12,000+</option>
+                        <option>Bridal - KES 45,000+</option>
+                    </select>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <input type="date" name="date" required
+                        class="w-full p-3 rounded-lg bg-gray-50 border-2 border-transparent focus:border-gold-500 focus:outline-none">
+                    <select name="time" required
+                        class="w-full p-3 rounded-lg bg-gray-50 border-2 border-transparent focus:border-gold-500 focus:outline-none">
+                        <option value="">Select Time</option>
+                        <option>9:00 AM</option>
+                        <option>10:00 AM</option>
+                        <option>11:00 AM</option>
+                        <option>1:00 PM</option>
+                        <option>2:00 PM</option>
+                        <option>3:00 PM</option>
+                        <option>4:00 PM</option>
+                        <option>5:00 PM</option>
+                    </select>
+                </div>
+                <textarea name="notes" placeholder="Special requests..." rows="3"
+                    class="w-full p-3 rounded-lg bg-gray-50 border-2 border-transparent focus:border-gold-500 focus:outline-none mb-4"></textarea>
+                <button type="submit"
+                    class="w-full p-4 bg-gold-500 text-white rounded-full font-bold hover:bg-gold-600 transition flex items-center justify-center gap-2">
+                    <i class="fas fa-calendar-check"></i> Confirm Booking
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-12 px-4">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-8">
+            <div>
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="w-8 h-8 bg-gold-500 rounded-lg flex items-center justify-center font-serif font-bold">G
+                    </div>
+                    <span class="font-serif text-xl font-bold">Glow & Go</span>
+                </div>
+                <p class="text-gray-400 text-sm">Premium beauty services in Nairobi.</p>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4 text-gold-500">Links</h4>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li><a href="#home" class="hover:text-white transition">Home</a></li>
+                    <li><a href="#services" class="hover:text-white transition">Services</a></li>
+                    <li><a href="#booking" class="hover:text-white transition">Book</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4 text-gold-500">Services</h4>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li>Hair Styling</li>
+                    <li>Spa Treatments</li>
+                    <li>Nail Artistry</li>
+                    <li>Bridal</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4 text-gold-500">Contact</h4>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li><i class="fas fa-map-marker-alt mr-2"></i>Nairobi, Kenya</li>
+                    <li><i class="fas fa-phone mr-2"></i>+254 712 345 678</li>
+                    <li><i class="fas fa-envelope mr-2"></i>hello@glowandgo.co.ke</li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-8 pt-8 border-t border-white/10 text-center text-gray-400 text-sm">
+            &copy; 2024 Glow & Go Salon. All rights reserved.
+        </div>
+    </footer>
+
+    <div id="modal" class="fixed inset-0 z-50 items-center justify-center">
+        <div class="absolute inset-0 bg-black/60" onclick="closeModal()"></div>
+        <div class="bg-white rounded-2xl max-w-md w-full mx-4 relative z-10" id="modal-content">
+
+        </div>
+    </div>
+
+    <div id="toast"
+        class="fixed top-4 right-4 z-50 bg-white p-4 rounded-lg shadow-xl border-l-4 border-gold-500 hidden transform translate-x-full transition-transform duration-300">
+        <div class="flex items-center gap-3">
+            <i class="fas fa-check-circle text-gold-500"></i>
+            <div>
+                <h4 class="font-bold text-sm" id="toast-title">Success</h4>
+                <p class="text-sm text-gray-600" id="toast-msg">Booking confirmed!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        const serviceData = {
+            hair: { title: 'Hair Styling', items: [{ name: "Women's Cut & Style", price: "KES 6,000 - 11,000" }, { name: "Men's Cut", price: "KES 4,500 - 7,000" }, { name: "Full Color", price: "KES 11,000 - 20,000" }, { name: "Balayage", price: "KES 16,000 - 33,000" }, { name: "Keratin", price: "KES 27,000 - 47,000" }] },
+            spa: { title: 'Spa Treatments', items: [{ name: "Swedish Massage (60m)", price: "KES 11,000" }, { name: "Deep Tissue (60m)", price: "KES 12,500" }, { name: "Hot Stone (90m)", price: "KES 18,500" }, { name: "Signature Facial", price: "KES 12,500 - 20,000" }, { name: "Body Wrap", price: "KES 16,000" }] },
+            nails: { title: 'Nail Artistry', items: [{ name: "Classic Manicure", price: "KES 4,500" }, { name: "Gel Manicure", price: "KES 7,000" }, { name: "Spa Pedicure", price: "KES 8,500" }, { name: "Acrylic Full Set", price: "KES 10,000" }, { name: "Nail Art (per nail)", price: "KES 650 - 2,000" }] },
+            makeup: { title: 'Makeup', items: [{ name: "Natural Makeup", price: "KES 10,000" }, { name: "Evening/Event", price: "KES 12,500" }, { name: "Editorial", price: "KES 20,000" }, { name: "Bridal (with trial)", price: "KES 33,000" }, { name: "Makeup Lesson", price: "KES 24,000" }] },
+            skincare: { title: 'Skin Care', items: [{ name: "Medical Facial", price: "KES 12,500 - 24,000" }, { name: "Microdermabrasion", price: "KES 16,500" }, { name: "Chemical Peel", price: "KES 20,000 - 40,000" }, { name: "LED Therapy", price: "KES 11,000" }, { name: "Consultation", price: "KES 6,500" }] },
+            bridal: { title: 'Bridal Packages', items: [{ name: "Essential Package", price: "KES 45,000" }, { name: "Deluxe Package", price: "KES 71,000" }, { name: "Ultimate Experience", price: "KES 110,000" }], note: "All packages include touch-up kit & bridal party discounts." }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            setTimeout(() => document.getElementById('loader').classList.add('hidden'), 500);
+
+            window.addEventListener('scroll', () => {
+                const nav = document.getElementById('navbar');
+                if (window.scrollY > 50) {
+                    nav.classList.add('glass', 'text-dark', 'shadow-md');
+                    nav.classList.remove('text-white');
+                } else {
+                    nav.classList.remove('glass', 'text-dark', 'shadow-md');
+                    nav.classList.add('text-white');
+                }
+            });
+
+            document.getElementById('menu-btn').addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            });
+
+            const obs = new IntersectionObserver((entries) => {
+                entries.forEach(e => e.isIntersecting && e.target.classList.add('active'));
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+            const form = document.getElementById('booking-form');
+            form.querySelector('input[name="date"]').min = new Date().toISOString().split('T')[0];
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = form.querySelector('button');
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                await new Promise(r => setTimeout(r, 1500));
+                showToast('Booking Confirmed!', 'We will contact you shortly.');
+                form.reset();
+                btn.innerHTML = '<i class="fas fa-calendar-check"></i> Confirm Booking';
+            });
+        });
+
+        function showModal(id) {
+            const s = serviceData[id];
+            let html = `<div class="p-6 border-b flex justify-between items-center"><h3 class="font-serif text-xl font-bold">${s.title}</h3><button onclick="closeModal()" class="text-gray-400 hover:text-dark"><i class="fas fa-times"></i></button></div><div class="p-6"><div class="space-y-3">`;
+            s.items.forEach(i => html += `<div class="flex justify-between py-2 border-b"><span>${i.name}</span><span class="font-bold text-gold-500">${i.price}</span></div>`);
+            if (s.note) html += `<p class="text-sm text-gray-500 mt-4"><i class="fas fa-info-circle text-gold-500 mr-2"></i>${s.note}</p>`;
+            html += '</div></div>';
+            document.getElementById('modal-content').innerHTML = html;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        function filter(cat) {
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.toggle('bg-gold-500', b.dataset.filter === cat);
+                b.classList.toggle('text-white', b.dataset.filter === cat);
+                b.classList.toggle('bg-white', b.dataset.filter !== cat);
+                b.classList.toggle('text-dark', b.dataset.filter !== cat);
+            });
+            document.querySelectorAll('.gallery-item').forEach(item => {
+                item.classList.toggle('hide', cat !== 'all' && item.dataset.cat !== cat);
+            });
+        }
+
+        function showToast(title, msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.remove('translate-x-full'), 10);
+            setTimeout(() => {
+                t.classList.add('translate-x-full');
+                setTimeout(() => t.classList.add('hidden'), 300);
+            }, 4000);
+        }
+
+        document.addEventListener('keydown', (e) => e.key === 'Escape' && closeModal());
+    </script>
+</body>
+
+</html>
